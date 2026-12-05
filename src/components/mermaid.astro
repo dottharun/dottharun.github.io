@@ -1,0 +1,90 @@
+---
+interface Props {
+	code: string
+}
+
+const { code } = Astro.props
+---
+
+<div class="mermaid-diagram not-prose" data-pagefind-ignore data-mermaid={code}>{code}</div>
+
+<script>
+	type Mode = 'light' | 'dark'
+
+	const palette: Record<Mode, Record<string, string>> = {
+		light: {
+			background: '#f2e5bc',
+			primaryColor: '#ebdbb2',
+			primaryTextColor: '#3c3836',
+			primaryBorderColor: '#7c6f64',
+			secondaryColor: '#d5c4a1',
+			tertiaryColor: '#fbf1c7',
+			lineColor: '#665c54',
+			textColor: '#3c3836',
+			noteBkgColor: '#fabd2f33',
+			noteBorderColor: '#b57614',
+			noteTextColor: '#3c3836',
+			actorBkg: '#ebdbb2',
+			actorBorder: '#7c6f64',
+			signalColor: '#3c3836',
+			labelBoxBkgColor: '#ebdbb2',
+		},
+		dark: {
+			background: '#282828',
+			primaryColor: '#3c3836',
+			primaryTextColor: '#ebdbb2',
+			primaryBorderColor: '#a89984',
+			secondaryColor: '#504945',
+			tertiaryColor: '#1d2021',
+			lineColor: '#bdae93',
+			textColor: '#ebdbb2',
+			noteBkgColor: '#fabd2f22',
+			noteBorderColor: '#fabd2f',
+			noteTextColor: '#ebdbb2',
+			actorBkg: '#3c3836',
+			actorBorder: '#a89984',
+			signalColor: '#ebdbb2',
+			labelBoxBkgColor: '#3c3836',
+		},
+	}
+
+	const currentMode = (): Mode => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+
+	const FONT = 'ui-sans-serif, system-ui, sans-serif'
+
+	let renderedMode: Mode | null = null
+
+	async function render() {
+		const nodes = document.querySelectorAll<HTMLElement>('.mermaid-diagram')
+		if (nodes.length === 0) {
+			return
+		}
+		const mode = currentMode()
+		if (mode === renderedMode) {
+			return
+		}
+		renderedMode = mode
+
+		const { default: mermaid } = await import('mermaid')
+		mermaid.initialize({
+			startOnLoad: false,
+			theme: 'base',
+			fontFamily: FONT,
+			themeVariables: { ...palette[mode], fontFamily: FONT },
+		})
+
+		for (const [i, node] of nodes.entries()) {
+			const src = node.dataset.mermaid ?? ''
+			const result = await mermaid.render(`mermaid-${i}-${mode}`, src).catch((err: Error) => err)
+			if (result instanceof Error) {
+				node.textContent = `Mermaid error: ${result.message}\n\n${src}`
+				continue
+			}
+			node.innerHTML = result.svg
+			node.dataset.processed = 'true'
+		}
+	}
+
+	render()
+	new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+</script>

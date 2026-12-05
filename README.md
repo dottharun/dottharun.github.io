@@ -1,122 +1,36 @@
-# Astro Theme: Minimal Blog
+# dottharun blog
 
-Welcome to **Astro Theme: Minimal Blog**, an ideal option to start sharing your ideas. It's easy to set up and features everything you'd need for a blog.
+Personal site and blog. Astro + MDX, forked from [LekoArts/astro-theme-minimal-blog](https://github.com/LekoArts/astro-theme-minimal-blog) (the same base [tkdodo.eu](https://github.com/TkDodo/blog) uses).
 
-[**Demo Website**](https://astro-theme-minimal-blog.lekoarts.de)
+- Posts: `content/blog/<yyyy-mm-dd>--<slug>/index.mdx` (frontmatter schema in `src/content.config.ts`)
+- Pages: home `src/assets/hero.mdx`, about `src/assets/about.mdx`, resume `src/assets/resume.mdx` + `public/resume.pdf`
+- Site config, nav, tags: `src/constants.ts`
+- Theme: gruvbox light (medium) / gruvbox dark (hard), tokens in `src/styles/global.css`, code in `ec.config.mjs`
+- Search: Pagefind, built after `astro build`
+- RSS: `/rss.xml`, sitemap: `/sitemap-index.xml`
+- Mermaid: write a code fence with language `mermaid`, rendered client-side and re-themed on toggle
+- Comments: giscus (GitHub Discussions). Without IDs a static demo thread renders (`src/data/demo-comments.ts`)
 
-## ✨ Features
+## Dev
 
-- Write blog posts with MDX
-- Styled with [Tailwind](https://tailwindcss.com/)
-- Code blocks powered by [Expressive Code](https://expressive-code.com/)
-- Custom asides component
-- Live coding powered by [Sandpack](https://github.com/codesandbox/sandpack)
-- RSS, Sitemap
-- Light/Dark/System color mode toggle
-- Add tags to your blog posts
-- [Pagefind](https://pagefind.app/) search
-
-## 🚀 Getting started
-
-1. **Important:** Ensure that [pnpm](https://pnpm.io/installation) is installed
-1. Clone the [astro-theme-minimal-blog](https://github.com/LekoArts/astro-theme-minimal-blog) repository.
-1. Install dependencies.
-   ```shell
-   pnpm install
-   ```
-1. Run the development server.
-   ```shell
-   pnpm dev
-   ```
-
-## 📝 Using & modifying this theme
-
-### Add content
-
-This theme features a CLI to help you scaffold new blog posts. It asks you questions to fill out the frontmatter and creates a file in the end. Run the CLI:
-
-```shell
-pnpm assistant
+```sh
+pnpm install
+pnpm dev          # http://localhost:4321 (search needs one `pnpm build` first)
+pnpm build        # astro build + pagefind -> dist/
+pnpm assistant    # scaffold a new post
 ```
 
-If you want to extend it, change the [`assistant.ts`](./scripts/assistant.ts) file.
+## Deploy (GitHub Pages)
 
-### Change constants
+1. Push to a public repo named `dottharun.github.io` (so the site lives at the root, matching `SITE.url`).
+2. Settings > Pages > Source: GitHub Actions. `.github/workflows/deploy.yml` builds on every push to `main`.
 
-Parts of the theme are referencing [`constants.ts`](./src/constants.ts) to e.g. set the site title or main navigation. Modify its contents to suit your site before deploying it.
+## Comments (giscus)
 
-### Change existing tags / Add new tags
+1. Settings > General > Features: enable Discussions, create a category `Comments` (Announcement type).
+2. Install https://github.com/apps/giscus on the repo.
+3. Get `repoId` and `categoryId` from https://giscus.app.
+4. Add them as repo Actions variables: `PUBLIC_GISCUS_REPO`, `PUBLIC_GISCUS_REPO_ID`, `PUBLIC_GISCUS_CATEGORY`, `PUBLIC_GISCUS_CATEGORY_ID` (or `.env` locally, see `.env.example`).
+5. Delete `src/data/demo-comments.ts` usage once live, if you like.
 
-Inside [`constants.ts`](./src/constants.ts) the `FRONTMATTER_TAGS` map contains the available tags for your site. You need to add your display name and slug of the tag inside this map. The display name will be used in the UI and the slug will be used in the URL.
-
-It's referenced by Astro's content collections and also by the [`assistant.ts`](./scripts/assistant.ts) file.
-
-You can add a new tag like so:
-
-```ts
-export const FRONTMATTER_TAGS = new Map(
-	[
-		// Existing tags...
-		['Display name', 'slug-of-your-tag'] as const,
-	],
-)
-```
-
-## 🔍 Reference
-
-### Blog post frontmatter
-
-By default, these frontmatter fields are available. You need to change [`content.config.ts`](./src/content.config.ts) to adjust it.
-
-```yaml
-title: Markdown Reference Overview
-slug: markdown-reference-overview
-description: A post showcasing the markdown formatting of a post
-date: 2025-02-18
-lastUpdated: 2025-02-18
-tags:
-  - General
-  - MDX
-searchIndex: true
-image: https://absolute-link.google.com/image.png
-```
-
-### Custom MDX components
-
-#### `<Aside>`
-
-```md
-:::note
-Text
-:::
-
-:::caution[Watch out!]
-Text
-:::
-
-:::tip
-Text
-:::
-
-:::danger
-Text
-:::
-```
-
-Read the [Aside Example](./content/blog/2025-04-02--mdx-asides/index.mdx) to learn more.
-
-#### `<Playground>`
-
-````md
-<Playground template="react">
-
-```js name=App.js active
-export default function App() {
-  return <h1>Hello World</h1>
-}
-```
-
-</Playground>
-````
-
-Read the [Playground Example](./content/blog/2025-06-23--live-coding-with-sandpack/index.mdx) to learn more.
+Upstream theme updates: `git fetch upstream && git merge upstream/main`.

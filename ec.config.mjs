@@ -3,13 +3,18 @@ import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers'
 import { defineEcConfig } from 'astro-expressive-code'
 
 export default defineEcConfig({
-	themes: ['github-light', 'github-dark'],
+	themes: ['gruvbox-light-medium', 'gruvbox-dark-hard'],
 	plugins: [pluginCollapsibleSections(), pluginLineNumbers()],
 	defaultProps: {
 		showLineNumbers: false,
 		collapseStyle: 'collapsible-auto',
 	},
 	styleOverrides: {
+		borderColor: 'var(--color-ic-border)',
+		textMarkers: {
+			markBackground: ({ theme }) => (theme.type === 'dark' ? '#fabd2f1f' : '#b576141f'),
+			markBorderColor: ({ theme }) => (theme.type === 'dark' ? '#fabd2f' : '#b57614'),
+		},
 		frames: {
 			shadowColor: 'none',
 		},

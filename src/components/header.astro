@@ -5,6 +5,7 @@ import Link from './link.astro'
 import Search from './search.astro'
 
 const { pathname } = Astro.url
+const isActive = (url: string) => pathname === url || (url !== '/' && pathname.startsWith(url))
 ---
 
 <header class="container">
@@ -26,8 +27,8 @@ const { pathname } = Astro.url
 				HEADER.internal.map((link) => (
 					<Link
 						href={link.url}
-						class={pathname === link.url ? 'active' : ''}
-						aria-current={pathname === link.url ? 'page' : 'false'}
+						class={isActive(link.url) ? 'active' : ''}
+						aria-current={isActive(link.url) ? 'page' : 'false'}
 					>
 						{link.title}
 					</Link>

@@ -119,7 +119,7 @@ if (trailingSlash === 'never') dataAttributes['data-strip-trailing-slash'] = ''
 			window.addEventListener('DOMContentLoaded', () => {
 				const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1))
 				onIdle(async () => {
-					// @ts-expect-error — Missing types for @pagefind/default-ui package.
+					// @ts-expect-error · Missing types for @pagefind/default-ui package.
 					const { PagefindUI } = await import('@pagefind/default-ui')
 					// eslint-disable-next-line no-new
 					new PagefindUI({

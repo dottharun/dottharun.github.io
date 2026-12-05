@@ -1,0 +1,296 @@
+---
+title: "Kitchen sink: every artifact this blog can render"
+slug: kitchen-sink
+description: A test post that throws code blocks, tables, mermaid diagrams, images of every size, asides and a live playground at the renderer to see what breaks.
+date: 2026-12-05
+lastUpdated: 2026-12-05
+tags:
+  - MDX
+  - Coding
+searchIndex: true
+---
+
+import { Image, Picture } from 'astro:assets'
+import photo from './umeda-sky-building.jpg'
+import tall from './tall-portrait.png'
+import small from './small-thumb.png'
+
+This post exists to break things. If something looks off in gruvbox light or dark, it shows up here first. Flip the theme switch at the bottom and scroll.
+
+## Text basics
+
+Plain paragraph with **bold**, _italic_, ~~strikethrough~~, `inline code`, a [relative link](/about/) and an [external one](https://github.com/dottharun). Keyboard: <kbd>Ctrl</kbd> + <kbd>K</kbd> opens search.
+
+> Blockquotes get an orange rule.
+> Second line of the same quote, to check spacing.
+
+Footnotes work too.[^1] Here's a second one.[^gh]
+
+[^1]: GFM footnotes, rendered at the bottom of the post.
+[^gh]: Source lives at [github.com/dottharun](https://github.com/dottharun).
+
+### Lists
+
+1. Ordered item
+2. Another one
+   - nested bullet
+   - and another, with `code`
+3. Back to the top level
+
+- [x] task list, done
+- [ ] task list, pending
+
+<details>
+<summary>Collapsed details block</summary>
+
+Hidden content. Markdown still works in here: **bold**, `code`.
+
+</details>
+
+---
+
+## Code blocks
+
+A plain block, Java, with a title:
+
+```java title="TokenValidator.java"
+public final class TokenValidator {
+    private final JwtDecoder decoder;
+
+    public TokenValidator(JwtDecoder decoder) {
+        this.decoder = decoder;
+    }
+
+    public Claims validate(String raw) {
+        Jwt jwt = decoder.decode(raw);
+        if (jwt.getExpiresAt().isBefore(Instant.now())) {
+            throw new TokenExpiredException(jwt.getId());
+        }
+        return Claims.from(jwt);
+    }
+}
+```
+
+Python with line numbers and highlighted lines:
+
+```py showLineNumbers {4-6} title="planner.py"
+from langgraph.graph import StateGraph, END
+
+def route(state: dict) -> str:
+    if state["verified"]:
+        return END
+    return "investigate"
+
+graph = StateGraph(dict)
+graph.add_node("investigate", investigate)
+graph.add_conditional_edges("investigate", route)
+```
+
+A diff:
+
+```diff lang="ts"
+ export function pageSize(req: Request) {
+-  return Number(req.query.count) || 100
++  const n = Number(req.query.count)
++  return Number.isFinite(n) ? Math.min(n, 500) : 100
+ }
+```
+
+Terminal frame:
+
+```sh
+pnpm install
+pnpm dev
+# open http://localhost:4321
+```
+
+Inline markers (`ins`, `del`, plain `mark`):
+
+```ts ins={2} del={3} mark={5}
+const config = {
+  mapping: 'pathname',
+  mapping: 'url',
+  strict: true,
+  theme: 'gruvbox_dark',
+}
+```
+
+A long block that collapses:
+
+```yaml collapse={6-22}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scim-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: scim-app
+  template:
+    metadata:
+      labels:
+        app: scim-app
+    spec:
+      containers:
+        - name: scim-app
+          image: registry.example.com/scim-app:1.4.2
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          ports:
+            - containerPort: 8080
+```
+
+Very long single line to test horizontal scrolling:
+
+```txt
+curl -H "Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0aGFydW4iLCJ0ZW5hbnQiOiJhY21lIiwic2NvcGUiOiJzY2ltOnJlYWQgc2NpbTp3cml0ZSJ9.signature" https://api.example.com/scim/v2/Users?startIndex=1&count=100
+```
+
+## Tables
+
+Small, with alignment:
+
+| Flow | Who holds the secret | Good for |
+| :--- | :---: | ---: |
+| Authorization code + PKCE | nobody (public client) | SPAs, mobile |
+| Client credentials | the service | machine to machine |
+| Device code | the IdP | TVs, CLIs |
+
+Wide one, should scroll sideways on a phone:
+
+| Endpoint | Method | p50 (ms) | p95 (ms) | p99 (ms) | RPS | Error rate | Cache | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| `/scim/v2/Users` | GET | 42 | 180 | 410 | 1200 | 0.02% | yes | paged with `startIndex` |
+| `/scim/v2/Groups` | GET | 55 | 220 | 530 | 300 | 0.05% | yes | large member lists |
+| `/oauth2/token` | POST | 18 | 60 | 95 | 4000 | 0.01% | no | hot path |
+| `/oauth2/introspect` | POST | 9 | 25 | 40 | 9000 | 0.00% | yes | cached per jti |
+
+## Mermaid
+
+Flowchart:
+
+```mermaid
+flowchart LR
+    A[Jira incident] --> B{Planner}
+    B -->|logs| C[Log subagent]
+    B -->|metrics| D[Grafana subagent]
+    B -->|history| E[(Runbook memory)]
+    C --> F[Verifier]
+    D --> F
+    E --> F
+    F -->|confident| G[Root cause note]
+    F -->|unsure| B
+```
+
+Sequence diagram:
+
+```mermaid
+sequenceDiagram
+    participant U as Browser
+    participant G as Gateway
+    participant I as IdP
+    U->>G: GET /app
+    G-->>U: 302 to /authorize
+    U->>I: login + consent
+    I-->>U: 302 with code
+    U->>G: code
+    G->>I: code + PKCE verifier
+    I-->>G: id_token, access_token
+    Note over G: validate JWT, set session
+    G-->>U: 200 OK
+```
+
+State diagram:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Active: verify email
+    Active --> Suspended: SCIM PATCH active=false
+    Suspended --> Active: re-enable
+    Active --> [*]: DELETE
+```
+
+## Images
+
+Large photo through Markdown syntax. Astro resizes and converts it to webp at build time:
+
+![Umeda Sky Building from below](./umeda-sky-building.jpg)
+
+Wide banner (2400 x 600), Markdown syntax:
+
+![Gradient banner](./wide-banner.png)
+
+The same photo pinned to 300px with the `<Image>` component:
+
+<Image src={photo} alt="Umeda Sky Building, small" width={300} />
+
+`<Picture>` with avif + webp, 600px wide, inside a figure with a caption:
+
+<figure>
+	<Picture src={photo} formats={['avif', 'webp']} alt="Umeda Sky Building, picture element" width={600} />
+	<figcaption>Picture element with avif and webp sources.</figcaption>
+</figure>
+
+Tall portrait image, capped in height:
+
+<Image src={tall} alt="Tall portrait placeholder" class="mx-auto max-h-[480px] w-auto" />
+
+Tiny image at its natural size (240 x 160), should not be stretched:
+
+<Image src={small} alt="Small thumbnail" class="mx-auto" />
+
+Two images side by side:
+
+<div class="grid grid-cols-2 gap-4 not-prose">
+	<Image src={photo} alt="Left" width={400} class="rounded-lg aspect-square object-cover w-full" />
+	<Image src={tall} alt="Right" width={400} class="rounded-lg aspect-square object-cover w-full" />
+</div>
+
+SVG, also through Markdown syntax:
+
+![Client to gateway to IdP](./diagram.svg)
+
+## Asides
+
+:::note
+Notes use gruvbox blue.
+:::
+
+:::tip[Custom title]
+Tips are green, and this one has a custom title.
+:::
+
+:::caution
+Caution is yellow.
+:::
+
+:::danger
+Danger is red. Don't put secrets in frontmatter.
+:::
+
+## Live playground
+
+<Playground template="react">
+
+```js name=App.js active
+import { useState } from 'react'
+
+export default function App() {
+  const [n, setN] = useState(0)
+  return <button onClick={() => setN(n + 1)}>clicked {n} times</button>
+}
+```
+
+</Playground>
+
+## Headings
+
+### Level three
+
+#### Level four
+
+That's the lot. The comments section below shows a static demo thread until giscus is wired up.

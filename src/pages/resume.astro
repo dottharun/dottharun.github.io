@@ -1,0 +1,66 @@
+---
+import Layout from '@layouts/layout.astro'
+import Seo from '@components/seo.astro'
+import SkipNavContent from '@components/a11y/skip-nav-content.astro'
+import { Content } from '@assets/resume.mdx'
+import Prose from '@components/prose.astro'
+---
+
+<Layout>
+	<Seo
+		slot="seo"
+		title="Resume"
+		description="Resume of Tharun T, Software Engineer (Java, Python, LangGraph, Spring Boot, AWS, IAM)."
+	/>
+	<SkipNavContent>
+		<div class="resume">
+			<Prose>
+				<Content />
+			</Prose>
+		</div>
+	</SkipNavContent>
+</Layout>
+
+<style is:global>
+	.resume .prose h1 {
+		margin-bottom: 0.25em;
+	}
+	.resume .prose h2 {
+		margin-top: 1.6em;
+		padding-bottom: 0.25em;
+		border-bottom: 1px solid var(--color-border);
+		font-size: 1.1em;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	.resume .row {
+		display: flex;
+		justify-content: space-between;
+		gap: 1em;
+		flex-wrap: wrap;
+		margin-top: 0.75em;
+	}
+	.resume .row + .row {
+		margin-top: 0;
+	}
+	.resume .row > span:last-child {
+		white-space: nowrap;
+	}
+	.resume .row.meta {
+		font-style: italic;
+		color: var(--color-faded);
+	}
+	.resume .row b {
+		color: var(--color-highlight);
+	}
+	.resume .resume-actions {
+		margin-top: 0.5em;
+	}
+	@media print {
+		header,
+		footer,
+		.resume-actions {
+			display: none !important;
+		}
+	}
+</style>

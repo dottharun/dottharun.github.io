@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 import expressiveCode from 'astro-expressive-code'
 import { defineConfig, fontProviders } from 'astro/config'
 import { SITE } from './src/constants'
-import { satteriAsides, satteriExternalLinks, satteriHeadingPermalinks } from './src/markdown'
+import { satteriAsides, satteriExternalLinks, satteriHeadingPermalinks, satteriMermaid, satteriTableWrapper } from './src/markdown'
 import { pagefindIntegration } from './src/utils'
 
 export default defineConfig({
@@ -42,8 +42,8 @@ export default defineConfig({
 	markdown: {
 		processor: satteri({
 			features: { directive: true },
-			mdastPlugins: [satteriAsides, satteriSandpack({ componentName: ['Playground'] })],
-			hastPlugins: [satteriHeadingIdsPlugin(), satteriExternalLinks, satteriHeadingPermalinks],
+			mdastPlugins: [satteriMermaid, satteriAsides, satteriSandpack({ componentName: ['Playground'] })],
+			hastPlugins: [satteriHeadingIdsPlugin(), satteriExternalLinks, satteriHeadingPermalinks, satteriTableWrapper],
 		}),
 	},
 })

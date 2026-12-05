@@ -4,33 +4,112 @@
 @theme {
 	--font-sans: var(--font-plex-sans);
 
-	--color-bg: var(--color-gray-50);
-	--color-text: var(--color-gray-700);
-	--color-highlight: var(--color-black);
-	--color-primary: var(--color-blue-600);
-	--color-subtle: var(--color-gray-600);
-	--color-faded: var(--color-gray-500);
-	--color-border: var(--color-gray-200);
+	/* Gruvbox scale mapped onto Tailwind's gray palette so gray-* utilities stay on palette. */
+	/* 50-300: light bg0..bg2, 400-600: neutral greys, 700-950: dark bg2..bg0_h */
+	--color-gray-50: #fbf1c7;
+	--color-gray-100: #f2e5bc;
+	--color-gray-200: #ebdbb2;
+	--color-gray-300: #d5c4a1;
+	--color-gray-400: #bdae93;
+	--color-gray-500: #928374;
+	--color-gray-600: #7c6f64;
+	--color-gray-700: #504945;
+	--color-gray-800: #3c3836;
+	--color-gray-900: #282828;
+	--color-gray-950: #1d2021;
+	--color-white: #f9f5d7;
+	--color-black: #1d2021;
 
-	--color-ic-bg: var(--color-white);
-	--color-ic-border: var(--color-gray-200);
+	/* Gruvbox light (medium) */
+	--color-bg: #fbf1c7;
+	--color-text: #3c3836;
+	--color-highlight: #282828;
+	--color-primary: #076678;
+	--color-accent: #af3a03;
+	--color-subtle: #504945;
+	--color-faded: #7c6f64;
+	--color-border: #d5c4a1;
+
+	--color-ic-bg: #f2e5bc;
+	--color-ic-border: #d5c4a1;
+
+	/* Gruvbox accents (light variants, flipped in dark) */
+	--color-gb-red: #9d0006;
+	--color-gb-green: #79740e;
+	--color-gb-yellow: #b57614;
+	--color-gb-blue: #076678;
+	--color-gb-purple: #8f3f71;
+	--color-gb-aqua: #427b58;
+	--color-gb-orange: #af3a03;
 }
 
 @layer theme {
 	:root {
 		@variant dark {
-			--color-bg: var(--color-gray-900);
-			--color-text: var(--color-gray-200);
-			--color-highlight: var(--color-white);
-			--color-primary: var(--color-blue-400);
-			--color-subtle: var(--color-gray-300);
-			--color-faded: var(--color-gray-400);
-			--color-border: var(--color-gray-700);
+			/* Gruvbox dark (hard) */
+			--color-bg: #1d2021;
+			--color-text: #ebdbb2;
+			--color-highlight: #fbf1c7;
+			--color-primary: #83a598;
+			--color-accent: #fe8019;
+			--color-subtle: #d5c4a1;
+			--color-faded: #a89984;
+			--color-border: #3c3836;
 
-			--color-ic-bg: var(--color-gray-700);
-			--color-ic-border: var(--color-gray-600);
+			--color-ic-bg: #282828;
+			--color-ic-border: #504945;
+
+			--color-gb-red: #fb4934;
+			--color-gb-green: #b8bb26;
+			--color-gb-yellow: #fabd2f;
+			--color-gb-blue: #83a598;
+			--color-gb-purple: #d3869b;
+			--color-gb-aqua: #8ec07c;
+			--color-gb-orange: #fe8019;
 		}
 	}
+}
+
+/* Typography plugin colors follow the active palette in both modes */
+.prose {
+	--tw-prose-body: var(--color-text);
+	--tw-prose-headings: var(--color-highlight);
+	--tw-prose-lead: var(--color-subtle);
+	--tw-prose-links: var(--color-primary);
+	--tw-prose-bold: var(--color-highlight);
+	--tw-prose-counters: var(--color-faded);
+	--tw-prose-bullets: var(--color-faded);
+	--tw-prose-hr: var(--color-border);
+	--tw-prose-quotes: var(--color-subtle);
+	--tw-prose-quote-borders: var(--color-accent);
+	--tw-prose-captions: var(--color-faded);
+	--tw-prose-kbd: var(--color-highlight);
+	--tw-prose-code: var(--color-highlight);
+	--tw-prose-pre-code: var(--color-text);
+	--tw-prose-pre-bg: var(--color-ic-bg);
+	--tw-prose-th-borders: var(--color-ic-border);
+	--tw-prose-td-borders: var(--color-border);
+	--tw-prose-invert-body: var(--color-text);
+	--tw-prose-invert-headings: var(--color-highlight);
+	--tw-prose-invert-lead: var(--color-subtle);
+	--tw-prose-invert-links: var(--color-primary);
+	--tw-prose-invert-bold: var(--color-highlight);
+	--tw-prose-invert-counters: var(--color-faded);
+	--tw-prose-invert-bullets: var(--color-faded);
+	--tw-prose-invert-hr: var(--color-border);
+	--tw-prose-invert-quotes: var(--color-subtle);
+	--tw-prose-invert-quote-borders: var(--color-accent);
+	--tw-prose-invert-captions: var(--color-faded);
+	--tw-prose-invert-kbd: var(--color-highlight);
+	--tw-prose-invert-code: var(--color-highlight);
+	--tw-prose-invert-pre-code: var(--color-text);
+	--tw-prose-invert-pre-bg: var(--color-ic-bg);
+	--tw-prose-invert-th-borders: var(--color-ic-border);
+	--tw-prose-invert-td-borders: var(--color-border);
+}
+
+::selection {
+	background-color: color-mix(in srgb, var(--color-gb-yellow) 35%, transparent);
 }
 
 @utility container {
@@ -137,4 +216,61 @@ select {
 select option {
 	background-color: var(--color-bg);
 	color: var(--color-text);
+}
+
+/* Tables: scroll on small screens instead of breaking the layout */
+.prose .table-wrapper {
+	overflow-x: auto;
+	margin-block: 2em;
+}
+
+.prose .table-wrapper table {
+	margin-block: 0;
+}
+
+.prose thead {
+	background-color: var(--color-ic-bg);
+}
+
+.prose th,
+.prose td {
+	padding-inline: 0.75em !important;
+}
+
+/* Images and figures */
+.prose figure figcaption {
+	text-align: center;
+}
+
+/* Mermaid diagrams */
+.mermaid-diagram {
+	font-family: ui-sans-serif, system-ui, sans-serif;
+	display: flex;
+	justify-content: center;
+	overflow-x: auto;
+	padding: 1rem;
+	border: 1px solid var(--color-border);
+	border-radius: 0.5rem;
+	background-color: var(--color-ic-bg);
+}
+
+.mermaid-diagram:not([data-processed]) {
+	white-space: pre;
+	font-family: var(--font-mono);
+	font-size: 0.8em;
+	color: var(--color-faded);
+}
+
+/* Footnotes */
+.prose .footnotes {
+	margin-top: 3em;
+	padding-top: 1em;
+	border-top: 1px solid var(--color-border);
+	font-size: 0.875em;
+	color: var(--color-subtle);
+}
+
+#search mark {
+	background-color: color-mix(in srgb, var(--color-gb-yellow) 35%, transparent);
+	color: inherit;
 }

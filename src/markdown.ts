@@ -105,3 +105,46 @@ export const satteriHeadingPermalinks = defineHastPlugin({
 		},
 	},
 })
+
+/**
+ * Turn ```mermaid fences into <Mermaid code="..." /> before Expressive Code sees them.
+ * Rendering happens client-side (see components/mermaid.astro) so it can follow the theme.
+ */
+export const satteriMermaid = defineMdastPlugin({
+	name: 'mermaid',
+	code(node, ctx) {
+		if (node.lang !== 'mermaid')
+			return
+
+		ctx.replaceNode(node, {
+			type: 'mdxJsxFlowElement',
+			name: 'Mermaid',
+			attributes: [
+				{
+					type: 'mdxJsxAttribute',
+					name: 'code',
+					value: node.value,
+				},
+			],
+			children: [],
+		})
+	},
+})
+
+/**
+ * Wrap tables so wide ones scroll horizontally while narrow ones stay full width.
+ */
+export const satteriTableWrapper = defineHastPlugin({
+	name: 'table-wrapper',
+	element: {
+		filter: ['table'],
+		visit(node, ctx) {
+			ctx.wrapNode(node, {
+				type: 'element',
+				tagName: 'div',
+				properties: { className: ['table-wrapper'] },
+				children: [],
+			})
+		},
+	},
+})

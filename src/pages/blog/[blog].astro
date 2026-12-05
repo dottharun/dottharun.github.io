@@ -10,6 +10,8 @@ import Spacer from '@components/spacer.astro'
 import Aside from '@components/aside.astro'
 import TagLinks from '@components/tag-links.astro'
 import Playground from '@components/playground.astro'
+import Mermaid from '@components/mermaid.astro'
+import Comments from '@components/comments.astro'
 
 export async function getStaticPaths() {
 	const entries = await getCollection('blog')
@@ -27,6 +29,8 @@ export async function getStaticPaths() {
 const { entry } = Astro.props
 const { data: post } = entry
 const { Content } = await render(entry)
+const words = (entry.body ?? '').split(/\s+/).filter(Boolean).length
+const readingTime = `${Math.max(1, Math.round(words / 220))} min read`
 ---
 
 <Layout>
@@ -43,10 +47,11 @@ const { Content } = await render(entry)
 			<h1 class="mb-0!" data-pagefind-meta="title">{post.title}</h1>
 			<Spacer axis="vertical" size={4} />
 			<div class="text-faded">
-				{defaultDateFormat(post.date)} — <TagLinks tags={post.tags} />
+				{defaultDateFormat(post.date)} · {readingTime} · <TagLinks tags={post.tags} />
 			</div>
 			<Spacer axis="vertical" size={12} />
-			<Content components={{ Aside, Playground }} />
+			<Content components={{ Aside, Playground, Mermaid }} />
 		</Prose>
+		<Comments />
 	</SkipNavContent>
 </Layout>

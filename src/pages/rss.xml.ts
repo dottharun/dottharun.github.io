@@ -6,7 +6,7 @@ import { sortAsc } from '@utils'
 import { getCollection } from 'astro:content'
 
 function generateContent(description: string, link: string) {
-	return `<p>${description}</p><div style="margin-top: 50px; font-style: italic;"><strong><a href="${SITE.url}/${link}">Keep reading</a>.</strong></div>`
+	return `<p>${description}</p><div style="margin-top: 50px; font-style: italic;"><strong><a href="${SITE.url}/blog/${link}/">Keep reading</a>.</strong></div>`
 }
 
 export const GET: APIRoute = async () => {
@@ -14,7 +14,7 @@ export const GET: APIRoute = async () => {
 		title: entry.data.title,
 		description: entry.data.description,
 		content: generateContent(entry.data.description, entry.data.slug),
-		link: `/${entry.data.slug}/`,
+		link: `/blog/${entry.data.slug}/`,
 		pubDate: entry.data.date,
 	} satisfies RSSFeedItem))
 
