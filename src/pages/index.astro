@@ -9,6 +9,8 @@ import Link from '@components/link.astro'
 import Prose from '@components/prose.astro'
 import Spacer from '@components/spacer.astro'
 import { SITE } from '@constants'
+import { Image } from 'astro:assets'
+import profilePic from '@assets/profile_pic.jpeg'
 
 const OSS_PROJECTS: Array<{ name: string; url: string; description: string }> = [
 	{
@@ -42,9 +44,21 @@ const posts = sortAsc(await getCollection('blog')).slice(0, POSTS_TO_SHOW)
 	<Seo slot="seo" />
 	<SkipNavContent>
 		<h1 class="sr-only">{SITE.title}</h1>
-		<Prose>
-			<Hero />
-		</Prose>
+		<section class="rounded-2xl border border-border bg-ic-bg/40 p-6 md:p-10 flow-root">
+			<Image
+				src={profilePic}
+				alt="Photo of Tharun"
+				width={400}
+				height={400}
+				loading="eager"
+				class="mb-6 w-40 h-40 rounded-xl border border-border object-cover sm:float-right sm:ml-8 sm:mb-4 sm:w-48 sm:h-48 md:w-56 md:h-56"
+			/>
+			<Prose>
+				<div class="prose-h2:mt-0 [&>p:last-child]:mb-0">
+					<Hero />
+				</div>
+			</Prose>
+		</section>
 		<Spacer axis="vertical" size={32} />
 		<section>
 			<div class="border-b border-border pb-4 flex justify-between items-center">
