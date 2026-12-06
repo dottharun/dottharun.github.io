@@ -3,6 +3,7 @@ import { HEADER, SITE } from '@constants'
 import Spacer from './spacer.astro'
 import Link from './link.astro'
 import Search from './search.astro'
+import ThemeSelect from './theme-select.astro'
 
 const { pathname } = Astro.url
 const isActive = (url: string) => pathname === url || (url !== '/' && pathname.startsWith(url))
@@ -11,14 +12,15 @@ const isActive = (url: string) => pathname === url || (url !== '/' && pathname.s
 <header class="container">
 	<Spacer axis="vertical" size={8} />
 	<div class="flex flex-row justify-between items-center">
-		<div>
+		<div class="flex items-center gap-4">
 			<a
 				class="font-semibold text-xl md:text-2xl lg:text-3xl text-highlight"
 				href="/"
 				aria-label={`${SITE.title} - Back to home`}>{SITE.title}</a
 			>
+			<Search />
 		</div>
-		<Search />
+		<ThemeSelect />
 	</div>
 	<Spacer axis="vertical" size={6} />
 	<div class="flex flex-row justify-between items-center border-b border-border pb-4 text-lg md:text-xl">

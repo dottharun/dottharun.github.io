@@ -11,7 +11,7 @@ export const SITE: Record<string, string> = {
 	/**
 	 * Site-wide title
 	 */
-	title: 'Tharun T',
+	title: "Tharun's blog",
 	/**
 	 * Used on index page and as a fallback if no title is set
 	 */
@@ -74,6 +74,13 @@ export const HEADER: Header = {
 		{
 			title: 'LinkedIn',
 			url: 'https://www.linkedin.com/in/tharuntchn/',
+			props: {
+				target: '_blank',
+			},
+		},
+		{
+			title: 'X',
+			url: 'https://x.com/dottharun',
 			props: {
 				target: '_blank',
 			},
