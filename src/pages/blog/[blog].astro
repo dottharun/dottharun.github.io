@@ -12,6 +12,7 @@ import TagLinks from '@components/tag-links.astro'
 import Playground from '@components/playground.astro'
 import Mermaid from '@components/mermaid.astro'
 import Comments from '@components/comments.astro'
+import Toc from '@components/toc.astro'
 
 export async function getStaticPaths() {
 	const entries = await getCollection('blog')
@@ -28,7 +29,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props
 const { data: post } = entry
-const { Content } = await render(entry)
+const { Content, headings } = await render(entry)
 const words = (entry.body ?? '').split(/\s+/).filter(Boolean).length
 const readingTime = `${Math.max(1, Math.round(words / 220))} min read`
 ---
@@ -50,6 +51,7 @@ const readingTime = `${Math.max(1, Math.round(words / 220))} min read`
 				{defaultDateFormat(post.date)} · {readingTime} · <TagLinks tags={post.tags} />
 			</div>
 			<Spacer axis="vertical" size={12} />
+			{post.toc && <Toc headings={headings} />}
 			<Content components={{ Aside, Playground, Mermaid }} />
 		</Prose>
 		<Comments />

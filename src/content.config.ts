@@ -17,6 +17,7 @@ const blog = defineCollection({
 		tags: z.array(z.enum(zodEnum(TAGS_NAMES))),
 		image: z.string().optional(),
 		searchIndex: z.boolean().optional().default(true),
+		toc: z.boolean().optional().default(true),
 	}),
 })
 

@@ -1,0 +1,90 @@
+---
+import type { MarkdownHeading } from 'astro'
+
+interface Props {
+	headings: MarkdownHeading[]
+	minDepth?: number
+	maxDepth?: number
+}
+
+const { headings, minDepth = 2, maxDepth = 3 } = Astro.props
+
+interface Node extends MarkdownHeading {
+	children: Node[]
+}
+
+// Build a nested tree so h3s sit under their h2
+const root: Node[] = []
+const stack: Node[] = []
+for (const h of headings.filter((h) => h.depth >= minDepth && h.depth <= maxDepth)) {
+	const node: Node = { ...h, children: [] }
+	while (stack.length && stack[stack.length - 1].depth >= h.depth) stack.pop()
+	;(stack.length ? stack[stack.length - 1].children : root).push(node)
+	stack.push(node)
+}
+---
+
+{
+	root.length > 1 && (
+		<details class="toc not-prose" open data-pagefind-ignore>
+			<summary>Contents</summary>
+			<nav aria-label="Table of contents">
+				<ol>
+					{root.map((h) => (
+						<li>
+							<a href={`#${h.slug}`}>{h.text}</a>
+							{h.children.length > 0 && (
+								<ol>
+									{h.children.map((c) => (
+										<li>
+											<a href={`#${c.slug}`}>{c.text}</a>
+										</li>
+									))}
+								</ol>
+							)}
+						</li>
+					))}
+				</ol>
+			</nav>
+		</details>
+	)
+}
+
+<style>
+	.toc {
+		border: 1px solid var(--color-border);
+		border-radius: 0.5rem;
+		padding: 0.75rem 1rem;
+		margin-bottom: 2rem;
+		font-size: 0.95rem;
+	}
+	summary {
+		cursor: pointer;
+		font-weight: 600;
+		color: var(--color-highlight);
+	}
+	ol {
+		list-style: none;
+		padding-left: 0;
+		margin: 0;
+	}
+	nav > ol {
+		margin-top: 0.5rem;
+	}
+	ol ol {
+		padding-left: 1rem;
+		border-left: 1px solid var(--color-border);
+		margin-left: 0.25rem;
+	}
+	li {
+		margin: 0.25rem 0;
+	}
+	a {
+		color: var(--color-subtle);
+		text-decoration: none;
+	}
+	a:hover {
+		color: var(--color-primary);
+		text-decoration: underline;
+	}
+</style>
