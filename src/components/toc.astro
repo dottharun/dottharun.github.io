@@ -6,15 +6,15 @@
  * the usual box at the top of the post instead. Pure CSS switch, so resizing is seamless.
  *
  * Wide screens: the column sits in the empty gutter, the article stays centred.
- * Narrower: <main> gets just enough left padding (--toc-pad) to fit a >= 11rem column, so the
- * article moves right instead of the sidebar disappearing. All in rem, so it holds at any
- * zoom or browser font size.
+ * Narrower: while open, <main> gets just enough left padding (--toc-pad) to fit a >= 11rem
+ * column; hiding the sidebar removes it and centres the article again. All in rem, so it holds
+ * at any zoom or browser font size.
  *
  * Open by default, sticky with its own scroll. The panel-left icon in the header hides it; then a
  * thin edge tab, fixed at the golden-ratio line of the viewport, brings it back.
  *
  * Layout is pure CSS (no measuring JS), so it is right on first paint and without JS.
- * The article never shifts when toggling. The choice is remembered in localStorage.
+ * The open/hidden choice is remembered in localStorage.
  */
 import type { MarkdownHeading } from 'astro'
 
@@ -496,6 +496,8 @@ for (const h of headings.filter((h) => h.depth >= minDepth && h.depth <= maxDept
 		:global(main:has(> .toc-root)) {
 			--toc-gutter: max(0rem, calc((100vw - 48rem) / 2));
 			--toc-pad: max(2rem, calc(15.5rem - var(--toc-gutter)));
+		}
+		:global(main:has(> .toc-root:not([data-open='false']))) {
 			padding-left: var(--toc-pad);
 		}
 	}
