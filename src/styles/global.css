@@ -161,6 +161,10 @@ a.active {
 	width: calc(100% - var(--search-cancel-space));
 }
 
+#search .pagefind-ui__search-clear {
+	right: calc(var(--search-cancel-space) + calc(3px * var(--pagefind-ui-scale)));
+}
+
 #search .pagefind-ui__search-input::placeholder {
 	color: var(--color-highlight);
 	font-weight: 400;

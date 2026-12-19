@@ -13,6 +13,7 @@ import Playground from '@components/playground.astro'
 import Mermaid from '@components/mermaid.astro'
 import Comments from '@components/comments.astro'
 import Toc from '@components/toc.astro'
+import TocInline from '@components/toc-inline.astro'
 
 export async function getStaticPaths() {
 	const entries = await getCollection('blog')
@@ -32,6 +33,28 @@ const { data: post } = entry
 const { Content, headings } = await render(entry)
 const words = (entry.body ?? '').split(/\s+/).filter(Boolean).length
 const readingTime = `${Math.max(1, Math.round(words / 220))} min read`
+
+// "Introduction" TOC row only when there's prose before the first ##/### (ignores MDX imports and code fences)
+function hasIntro(body: string): boolean {
+	let fenced = false
+	for (const line of body.split('\n')) {
+		if (/^\s*(?:```|~~~)/.test(line)) {
+			fenced = !fenced
+			if (fenced) {
+				return true
+			}
+			continue
+		}
+		if (!fenced && /^#{2,3}\s/.test(line)) {
+			return false
+		}
+		if (!fenced && line.trim() && !/^(?:import|export)\s/.test(line)) {
+			return true
+		}
+	}
+	return false
+}
+const intro = hasIntro(entry.body ?? '')
 ---
 
 <Layout>
@@ -43,7 +66,8 @@ const readingTime = `${Math.max(1, Math.round(words / 220))} min read`
 		<meta name="article:published_time" data-pagefind-meta="published_time" content={isoDateFormat(post.date)} />
 		<meta name="article:modified_time" data-pagefind-meta="modified_time" content={isoDateFormat(post.lastUpdated)} />
 	</Seo>
-	<SkipNavContent searchIndex={post.searchIndex}>
+	<SkipNavContent searchIndex={post.searchIndex} class="relative">
+		{post.toc && <Toc headings={headings} intro={intro} />}
 		<Prose>
 			<h1 class="mb-0!" data-pagefind-meta="title">{post.title}</h1>
 			<Spacer axis="vertical" size={4} />
@@ -51,7 +75,7 @@ const readingTime = `${Math.max(1, Math.round(words / 220))} min read`
 				{defaultDateFormat(post.date)} · {readingTime} · <TagLinks tags={post.tags} />
 			</div>
 			<Spacer axis="vertical" size={12} />
-			{post.toc && <Toc headings={headings} />}
+			{post.toc && <TocInline headings={headings} />}
 			<Content components={{ Aside, Playground, Mermaid }} />
 		</Prose>
 		<Comments />

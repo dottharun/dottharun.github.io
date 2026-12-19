@@ -1,13 +1,32 @@
 ---
+/**
+ * Left sidebar table of contents (Wikipedia Vector 2022 style).
+ *
+ * Docked from Tailwind's md breakpoint up; below that (phones, portrait tablets) toc-inline.astro renders
+ * the usual box at the top of the post instead. Pure CSS switch, so resizing is seamless.
+ *
+ * Wide screens: the column sits in the empty gutter, the article stays centred.
+ * Narrower: <main> gets just enough left padding (--toc-pad) to fit a >= 11rem column, so the
+ * article moves right instead of the sidebar disappearing. All in rem, so it holds at any
+ * zoom or browser font size.
+ *
+ * Open by default, sticky with its own scroll. The panel-left icon in the header hides it; then a
+ * thin edge tab, fixed at the golden-ratio line of the viewport, brings it back.
+ *
+ * Layout is pure CSS (no measuring JS), so it is right on first paint and without JS.
+ * The article never shifts when toggling. The choice is remembered in localStorage.
+ */
 import type { MarkdownHeading } from 'astro'
 
 interface Props {
 	headings: MarkdownHeading[]
+	/** show an "Introduction" row for the text before the first heading */
+	intro?: boolean
 	minDepth?: number
 	maxDepth?: number
 }
 
-const { headings, minDepth = 2, maxDepth = 3 } = Astro.props
+const { headings, intro = false, minDepth = 2, maxDepth = 3 } = Astro.props
 
 interface Node extends MarkdownHeading {
 	children: Node[]
@@ -26,65 +45,489 @@ for (const h of headings.filter((h) => h.depth >= minDepth && h.depth <= maxDept
 
 {
 	root.length > 1 && (
-		<details class="toc not-prose" open data-pagefind-ignore>
-			<summary>Contents</summary>
-			<nav aria-label="Table of contents">
-				<ol>
-					{root.map((h) => (
-						<li>
-							<a href={`#${h.slug}`}>{h.text}</a>
-							{h.children.length > 0 && (
-								<ol>
-									{h.children.map((c) => (
-										<li>
-											<a href={`#${c.slug}`}>{c.text}</a>
-										</li>
-									))}
-								</ol>
-							)}
-						</li>
-					))}
-				</ol>
-			</nav>
-		</details>
+		<toc-sidebar class="toc-root" data-pagefind-ignore>
+			<aside class="toc-dock" aria-label="Table of contents">
+				<div class="toc-sticky">
+					<div class="toc-head">
+						<span class="toc-title">Contents</span>
+						<button
+							type="button"
+							class="toc-btn"
+							aria-controls="toc-panel"
+							aria-expanded="true"
+							aria-label="Hide contents"
+							title="Hide contents"
+						>
+							<svg
+								viewBox="0 0 24 24"
+								width="18"
+								height="18"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<rect x="3" y="3" width="18" height="18" rx="2" />
+								<path d="M9 3v18" />
+							</svg>
+						</button>
+					</div>
+					<button
+						type="button"
+						class="toc-tab"
+						aria-controls="toc-panel"
+						aria-expanded="true"
+						aria-label="Show contents"
+						title="Show contents"
+					>
+						<span class="toc-tab-bar" />
+					</button>
+					<div class="toc-panel" id="toc-panel">
+						<nav>
+							<ol>
+								{intro && (
+									<li>
+										<a href="#" class="toc-link toc-intro" data-slug="">
+											Introduction
+										</a>
+									</li>
+								)}
+								{root.map((h) => (
+									<li class="toc-item" data-has-children={h.children.length > 0 ? '' : undefined}>
+										{h.children.length > 0 && (
+											<button
+												type="button"
+												class="toc-toggle"
+												aria-expanded="false"
+												aria-label={`Toggle ${h.text} subsections`}
+											>
+												<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+													<path
+														d="M9 6l6 6-6 6"
+														fill="none"
+														stroke="currentColor"
+														stroke-width="2.5"
+														stroke-linecap="round"
+														stroke-linejoin="round"
+													/>
+												</svg>
+											</button>
+										)}
+										<a href={`#${h.slug}`} class="toc-link" data-slug={h.slug}>
+											{h.text}
+										</a>
+										{h.children.length > 0 && (
+											<ol class="toc-sub">
+												{h.children.map((c) => (
+													<li>
+														<a href={`#${c.slug}`} class="toc-link" data-slug={c.slug}>
+															{c.text}
+														</a>
+													</li>
+												))}
+											</ol>
+										)}
+									</li>
+								))}
+							</ol>
+						</nav>
+					</div>
+				</div>
+			</aside>
+		</toc-sidebar>
 	)
 }
 
-<style>
-	.toc {
-		border: 1px solid var(--color-border);
-		border-radius: 0.5rem;
-		padding: 0.75rem 1rem;
-		margin-bottom: 2rem;
-		font-size: 0.95rem;
+{/* Inlined so the open/closed state is set before first paint, no flash. */}
+<script is:inline>
+	{
+		const el = document.querySelector('toc-sidebar')
+		if (el) {
+			el.dataset.open = String(localStorage.getItem('toc-hidden') !== '1')
+		}
 	}
-	summary {
-		cursor: pointer;
+</script>
+
+<script>
+	const KEY = 'toc-hidden'
+
+	class TocSidebar extends HTMLElement {
+		connectedCallback() {
+			const panel = this.querySelector<HTMLElement>('.toc-panel')!
+			const btn = this.querySelector<HTMLButtonElement>('.toc-btn')!
+			const tab = this.querySelector<HTMLButtonElement>('.toc-tab')!
+			const links = [...this.querySelectorAll<HTMLAnchorElement>('.toc-link[data-slug]')]
+
+			const setOpen = (open: boolean) => {
+				this.dataset.open = String(open)
+				btn.setAttribute('aria-expanded', String(open))
+				tab.setAttribute('aria-expanded', String(open))
+			}
+			const toggle = (open: boolean) => {
+				localStorage.setItem(KEY, open ? '0' : '1')
+				setOpen(open)
+			}
+			setOpen(this.dataset.open === 'true')
+
+			btn.addEventListener('click', () => {
+				toggle(false)
+				tab.focus({ preventScroll: true })
+			})
+			tab.addEventListener('click', () => {
+				toggle(true)
+				btn.focus({ preventScroll: true })
+			})
+
+			this.querySelector('nav')!.addEventListener('click', (e) => {
+				const a = (e.target as Element).closest('a')
+				if (a?.classList.contains('toc-intro')) {
+					e.preventDefault()
+					window.scrollTo({ top: 0 })
+					history.replaceState(null, '', location.pathname + location.search)
+				}
+			})
+
+			// Manual subsection toggles (like Wikipedia's chevrons)
+			this.querySelectorAll<HTMLButtonElement>('.toc-toggle').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const item = btn.closest('.toc-item')!
+					const expanded = !item.hasAttribute('data-expanded')
+					item.toggleAttribute('data-expanded', expanded)
+					item.toggleAttribute('data-collapsed', !expanded)
+					btn.setAttribute('aria-expanded', String(expanded))
+				})
+			})
+
+			// Active heading tracking
+			const headings = links
+				.map((a) => document.getElementById(a.dataset.slug!))
+				.filter((el): el is HTMLElement => el !== null)
+			if (!headings.length) {
+				return
+			}
+
+			let current: string | null = null
+			const update = () => {
+				const line = window.innerHeight * 0.25
+				let id = ''
+				for (const h of headings) {
+					if (h.getBoundingClientRect().top > line) {
+						break
+					}
+					id = h.id
+				}
+				if (id === current) {
+					return
+				}
+				current = id
+				for (const a of links) a.toggleAttribute('data-active', a.dataset.slug === id)
+				const intro = this.querySelector('.toc-intro')
+				intro?.toggleAttribute('data-active', id === '')
+
+				// Auto-expand the section being read, unless the reader collapsed it by hand
+				this.querySelectorAll('.toc-item').forEach((item) => {
+					const inside = id !== '' && item.querySelector(`[data-slug="${CSS.escape(id)}"]`) !== null
+					item.toggleAttribute('data-current', inside)
+				})
+
+				// Keep the active link visible inside the sidebar's own scroll
+				const active = this.querySelector<HTMLElement>('.toc-link[data-active]')
+				if (!active) {
+					return
+				}
+				const pRect = panel.getBoundingClientRect()
+				const aRect = active.getBoundingClientRect()
+				const pad = 40
+				if (aRect.top < pRect.top + pad) {
+					panel.scrollTop -= pRect.top + pad - aRect.top
+				}
+				if (aRect.bottom > pRect.bottom - pad) {
+					panel.scrollTop += aRect.bottom - (pRect.bottom - pad)
+				}
+			}
+
+			let raf = 0
+			const onScroll = () => {
+				cancelAnimationFrame(raf)
+				raf = requestAnimationFrame(update)
+			}
+			window.addEventListener('scroll', onScroll, { passive: true })
+			window.addEventListener('resize', onScroll, { passive: true })
+			update()
+		}
+	}
+
+	customElements.define('toc-sidebar', TocSidebar)
+</script>
+
+<style>
+	@reference '../styles/global.css';
+
+	.toc-root {
+		/* fill the space left of the text: gutter + padding - gap (2.5rem) - edge margin (2rem), max 16rem */
+		--toc-w: min(16rem, calc(var(--toc-gutter) + var(--toc-pad) - 4.5rem));
+		--toc-gap: 2.5rem;
+		display: contents;
+	}
+
+	/* ---------- panel ---------- */
+	.toc-panel {
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-border) transparent;
+		font-size: 0.9375rem;
+		line-height: 1.4;
+	}
+	/* fade hinting that the list continues below */
+	.toc-panel::after {
+		content: '';
+		display: block;
+		position: sticky;
+		bottom: 0;
+		height: 1.25rem;
+		background: linear-gradient(transparent, var(--color-bg));
+		pointer-events: none;
+	}
+
+	.toc-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding-bottom: 0.5rem;
+		margin-bottom: 0.5rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.toc-title {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		font-weight: 600;
 		color: var(--color-highlight);
 	}
+	.toc-btn {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 0.3rem;
+		color: var(--color-faded);
+		cursor: pointer;
+		transition:
+			color 120ms,
+			background-color 120ms;
+	}
+	.toc-btn:hover,
+	.toc-btn:focus-visible {
+		color: var(--color-primary);
+		background: var(--color-ic-bg);
+	}
+
 	ol {
 		list-style: none;
-		padding-left: 0;
 		margin: 0;
-	}
-	nav > ol {
-		margin-top: 0.5rem;
-	}
-	ol ol {
-		padding-left: 1rem;
-		border-left: 1px solid var(--color-border);
-		margin-left: 0.25rem;
+		padding: 0;
 	}
 	li {
-		margin: 0.25rem 0;
+		position: relative;
 	}
-	a {
-		color: var(--color-subtle);
+	.toc-link {
+		display: block;
+		padding: 0.2rem 0 0.2rem 0.5rem;
+		margin-left: 0.75rem;
+		border-left: 2px solid transparent;
+		color: var(--color-faded);
 		text-decoration: none;
+		transition:
+			color 120ms,
+			border-color 120ms;
 	}
-	a:hover {
+	.toc-link:hover {
 		color: var(--color-primary);
-		text-decoration: underline;
+	}
+	.toc-link[data-active] {
+		color: var(--color-highlight);
+		border-left-color: var(--color-gb-yellow);
+		font-weight: 600;
+	}
+	.toc-sub .toc-link {
+		margin-left: 1.5rem;
+		font-size: 0.875rem;
+	}
+
+	/* subsections: shown for the section being read, or when toggled open */
+	.toc-sub {
+		display: none;
+	}
+	.toc-item[data-current]:not([data-collapsed]) > .toc-sub,
+	.toc-item[data-expanded] > .toc-sub {
+		display: block;
+	}
+	.toc-toggle {
+		position: absolute;
+		left: -0.1rem;
+		top: 0.25rem;
+		display: grid;
+		place-items: center;
+		width: 1rem;
+		height: 1rem;
+		color: var(--color-faded);
+		cursor: pointer;
+		border-radius: 0.2rem;
+	}
+	.toc-toggle:hover {
+		color: var(--color-gb-orange);
+	}
+	.toc-toggle svg {
+		transition: transform 150ms;
+	}
+	.toc-item[data-current]:not([data-collapsed]) > .toc-toggle svg,
+	.toc-item[data-expanded] > .toc-toggle svg {
+		transform: rotate(90deg);
+	}
+
+	/* ---------- docked column ---------- */
+	.toc-dock {
+		/* main is position:relative; the column sits just left of the text, so hiding never moves it */
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: calc(100% - var(--toc-pad) + var(--toc-gap));
+		width: var(--toc-w);
+	}
+	.toc-sticky {
+		position: sticky;
+		top: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		max-height: calc(100dvh - 3rem);
+	}
+	.toc-sticky .toc-panel {
+		flex: 1;
+		min-height: 0;
+		padding-left: 0.25rem;
+	}
+
+	/* ---------- edge tab (shown when hidden): fixed on the golden-ratio line ---------- */
+	.toc-tab {
+		position: fixed;
+		left: 0;
+		top: 38.2%; /* 1 - 1/phi from the top; never moves while scrolling */
+		z-index: 40;
+		display: grid;
+		place-items: center;
+		width: 0.875rem;
+		height: 4rem;
+		padding: 0;
+		translate: 0 -50%;
+		cursor: pointer;
+		border: 1px solid var(--color-ic-border);
+		border-left: none;
+		border-radius: 0 0.5rem 0.5rem 0;
+		background: var(--color-ic-bg);
+		opacity: 0.7;
+	}
+	.toc-tab-bar {
+		width: 3px;
+		height: 1.5rem;
+		border-radius: 999px;
+		background: var(--color-faded);
+		transition: background-color 150ms ease;
+	}
+	.toc-tab:hover,
+	.toc-tab:focus-visible {
+		width: 1.125rem;
+		opacity: 1;
+	}
+	.toc-tab:hover .toc-tab-bar,
+	.toc-tab:focus-visible .toc-tab-bar {
+		background: var(--color-gb-yellow);
+	}
+
+	/* ---------- open / closed ---------- */
+	.toc-head,
+	.toc-panel,
+	.toc-tab {
+		/* visibility flips instantly when showing (so focus() works right away) */
+		transition:
+			opacity 180ms ease,
+			translate 180ms ease,
+			width 150ms ease,
+			visibility 0s;
+	}
+	.toc-root[data-open='false'] .toc-head,
+	.toc-root[data-open='false'] .toc-panel,
+	.toc-root:not([data-open='false']) .toc-tab {
+		/* ...and only after the fade when hiding */
+		transition-delay: 0s, 0s, 0s, 180ms;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+	.toc-root[data-open='false'] .toc-head,
+	.toc-root[data-open='false'] .toc-panel {
+		translate: -0.5rem 0;
+	}
+	.toc-root:not([data-open='false']) .toc-tab {
+		translate: -100% -50%;
+	}
+	/* open is the default, so without JS the list still shows; the toggle needs JS, so drop it */
+	.toc-root:not([data-open]) .toc-btn {
+		visibility: hidden;
+	}
+	/* hidden: the empty gutter should not swallow clicks */
+	.toc-root[data-open='false'] .toc-dock {
+		pointer-events: none;
+	}
+	.toc-root[data-open='false'] .toc-tab {
+		pointer-events: auto;
+	}
+
+	/* Reserve room on <main> so the text starts after: 2rem edge + 11rem column + 2.5rem gap. */
+	/* --toc-gutter is main's auto margin, which already counts toward that, so wide screens keep */
+	/* the normal 2rem padding. 100vw counts the scrollbar: the real edge margin is ~1.5rem with a */
+	/* desktop scrollbar, 2rem with overlay ones. .container caps main at 48rem (md) / 64rem (lg). */
+	@media (width >= --theme(--breakpoint-md)) {
+		:global(main:has(> .toc-root)) {
+			--toc-gutter: max(0rem, calc((100vw - 48rem) / 2));
+			--toc-pad: max(2rem, calc(15.5rem - var(--toc-gutter)));
+			padding-left: var(--toc-pad);
+		}
+	}
+	@media (width >= --theme(--breakpoint-lg)) {
+		:global(main:has(> .toc-root)) {
+			--toc-gutter: max(0rem, calc((100vw - 64rem) / 2));
+		}
+	}
+
+	/* phones / portrait tablets: toc-inline.astro takes over at the top of the post */
+	@media (width < --theme(--breakpoint-md)) {
+		.toc-dock {
+			display: none;
+		}
+	}
+
+	/* print: the inline box prints instead (see toc-inline.astro); give the text its width back */
+	@media print {
+		.toc-dock {
+			display: none;
+		}
+		:global(main:has(> .toc-root)) {
+			padding-left: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.toc-head,
+		.toc-panel,
+		.toc-tab,
+		.toc-toggle svg {
+			transition: none;
+		}
 	}
 </style>
